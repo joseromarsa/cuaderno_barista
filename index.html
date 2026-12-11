@@ -63,6 +63,7 @@ textarea{resize:vertical;min-height:64px}
 .empty{border:1px dashed var(--line);border-radius:14px;padding:26px;text-align:center;color:var(--mute)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
+.meta{color:var(--mute);font-size:13px}
 textarea.tsv{font:12px ui-monospace,monospace;min-height:120px;display:none;margin-top:8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -76,6 +77,7 @@ textarea.tsv{font:12px ui-monospace,monospace;min-height:120px;display:none;marg
 <button role="tab" data-t="nueva" aria-selected="true">Nueva prueba</button>
 <button role="tab" data-t="hist" aria-selected="false">Historial</button>
 <button role="tab" data-t="cafes" aria-selected="false">Mis cafés</button>
+<button role="tab" data-t="cuenta" aria-selected="false">Cuenta</button>
 </nav>
 
 <section class="p on" id="nueva">
@@ -143,15 +145,26 @@ textarea.tsv{font:12px ui-monospace,monospace;min-height:120px;display:none;marg
 </fieldset>
 <div id="listac"></div>
 </section>
+<section class="p" id="cuenta">
+<fieldset><legend>Sincronización</legend>
+<p id="a-none" class="meta" hidden>Sin base de datos configurada: la app guarda solo en este dispositivo. Para sincronizar, completa config.js (ver LEEME).</p>
+<div id="a-out" hidden><div class="g"><label>Correo<input type="email" id="em" autocomplete="email"></label><label>Contraseña<input type="password" id="pw" autocomplete="current-password"></label></div>
+<div class="row"><button class="btn" id="li">Entrar</button><button class="btn s" id="su">Crear cuenta</button></div></div>
+<div id="a-in" hidden><p>Conectado como <b id="who"></b></p><div class="row"><button class="btn" id="sn">Sincronizar ahora</button><button class="btn s" id="so">Cerrar sesión</button></div></div>
+<p class="meta" id="sst"></p></fieldset>
+</section>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 (function(){
 var S={brews:[],coffees:[]},DB;
 function idb(){return new Promise(function(res,rej){var q=indexedDB.open("cuaderno-barista",1);q.onupgradeneeded=function(){q.result.createObjectStore("kv")};q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})}
 function load(){return idb().then(function(d){DB=d;return new Promise(function(res){var r=d.transaction("kv").objectStore("kv").get("state");r.onsuccess=function(){if(r.result)S=r.result;res()};r.onerror=function(){res()}})}).catch(function(){})}
-function save(){if(!DB){toast("Almacenamiento no disponible en este navegador");return}try{DB.transaction("kv","readwrite").objectStore("kv").put(JSON.parse(JSON.stringify(S)),"state")}catch(e){toast("No se pudo guardar")}}
+function save(){saveLocal();sched()}
+function saveLocal(){if(!DB){toast("Almacenamiento no disponible en este navegador");return}try{DB.transaction("kv","readwrite").objectStore("kv").put(JSON.parse(JSON.stringify(S)),"state")}catch(e){toast("No se pudo guardar")}}
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist()}
 var $=function(i){return document.getElementById(i)};
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(function(){t.classList.remove("on")},2200)}
@@ -178,8 +191,8 @@ $("limpiar").onclick=function(){clear()};
 $("guardar").onclick=function(){var b={id:Date.now(),fecha:$("fecha").value};F.forEach(function(i){b[i]=$(i).value});RATES.forEach(function(n){b["r_"+n]=R[n]});b.g=G;
 if(!b.dosis||!b.agua){toast("Falta café (g) y agua (g)");return}
 if(!b.varc){toast("Anota qué variable cambiaste");$("varc").focus();return}
-S.brews.push(b);save();toast("Prueba guardada");clear(["cafe","metodo","dosis","agua","molienda","temp","bloom","tiempo","aguausada"]);$("varc").value=""}
-function renderH(){var f=$("filtro").value,L=S.brews.filter(function(b){return!f||b.cafe===f}).slice().reverse(),h=$("lista");
+b.ts=Date.now();S.brews.push(b);save();toast("Prueba guardada");clear(["cafe","metodo","dosis","agua","molienda","temp","bloom","tiempo","aguausada"]);$("varc").value=""}
+function renderH(){var f=$("filtro").value,L=S.brews.filter(function(b){return!b.del&&(!f||b.cafe===f)}).slice().reverse(),h=$("lista");
 if(!L.length){h.innerHTML="<div class='empty'>Aún no hay pruebas. Registra la primera en “Nueva prueba”.</div>";return}
 h.innerHTML=L.map(function(b){var e=ext(+b.dosis,+b.bebida,+b.tds),dd=days(b),r=(b.agua/b.dosis).toFixed(1);
 return"<div class='card'><div><h3>"+esc(b.cafe||"Sin café")+" · "+esc(b.metodo)+"</h3><div class='meta'>"+esc(b.fecha)+(dd!=null?" · "+dd+" días desde tueste":"")+"</div></div>"
@@ -190,27 +203,62 @@ return"<div class='card'><div><h3>"+esc(b.cafe||"Sin café")+" · "+esc(b.metodo
 +(b.notas?"<div class='full'>"+esc(b.notas)+"</div>":"")+(b.concl?"<div class='full meta'>Siguiente: "+esc(b.concl)+"</div>":"")
 +"<div class='full row' style='margin:4px 0 0'><button class='btn s sm' data-rep='"+b.id+"'>Repetir como base</button><button class='btn s sm' data-del='"+b.id+"'>Borrar</button></div></div>"}).join("")}
 $("lista").onclick=function(e){var t=e.target,id=t.dataset.rep||t.dataset.del;if(!id)return;var b=S.brews.filter(function(x){return String(x.id)===id})[0];
-if(t.dataset.del){if(t.dataset.arm){S.brews=S.brews.filter(function(x){return x!==b});save();renderH();toast("Prueba borrada")}else{t.dataset.arm=1;t.textContent="Confirmar borrado"}return}
+if(t.dataset.del){if(t.dataset.arm){b.del=true;b.ts=Date.now();save();renderH();toast("Prueba borrada")}else{t.dataset.arm=1;t.textContent="Confirmar borrado"}return}
 clear();["cafe","metodo","dosis","agua","molienda","temp","bloom","tiempo","aguausada"].forEach(function(i){$(i).value=b[i]||""});
 document.querySelector("nav button[data-t=nueva]").click();live();toast("Receta cargada: cambia una variable");$("varc").focus()};
 $("filtro").onchange=renderH;
 $("copiar").onclick=function(){var H=["#","Fecha","Café","Método","Variable cambiada","Café (g)","Agua (g)","Ratio 1:x","Molienda","Temp (°C)","Bloom (s)","Tiempo","Bebida (g)","TDS (%)","Extracción (%)","Días desde tueste"].concat(RATES.map(function(n){return n+" (1-5)"}),["Puntaje (1-10)","Agua usada","Notas de sabor","Conclusión"]);
-var rows=[H.join("\t")];S.brews.forEach(function(b,i){var e=ext(+b.dosis,+b.bebida,+b.tds),d=days(b);rows.push([i+1,b.fecha,b.cafe,b.metodo,b.varc,b.dosis,b.agua,(b.agua/b.dosis).toFixed(1),b.molienda,b.temp,b.bloom,b.tiempo,b.bebida,b.tds,e==null?"":e.toFixed(1),d==null?"":d].concat(RATES.map(function(n){return b["r_"+n]||""}),[b.g||"",b.aguausada,b.notas,b.concl]).map(function(v){return String(v==null?"":v).replace(/[\t\n]/g," ")}).join("\t"))});
+var rows=[H.join("\t")];S.brews.filter(function(b){return!b.del}).forEach(function(b,i){var e=ext(+b.dosis,+b.bebida,+b.tds),d=days(b);rows.push([i+1,b.fecha,b.cafe,b.metodo,b.varc,b.dosis,b.agua,(b.agua/b.dosis).toFixed(1),b.molienda,b.temp,b.bloom,b.tiempo,b.bebida,b.tds,e==null?"":e.toFixed(1),d==null?"":d].concat(RATES.map(function(n){return b["r_"+n]||""}),[b.g||"",b.aguausada,b.notas,b.concl]).map(function(v){return String(v==null?"":v).replace(/[\t\n]/g," ")}).join("\t"))});
 var txt=rows.join("\n"),ta=$("tsv");ta.value=txt;ta.style.display="block";ta.select();
 function ok(){toast("Copiado: pégalo en Excel")}
 try{navigator.clipboard.writeText(txt).then(ok,function(){toast("Selecciona el texto y cópialo")})}catch(e){toast("Selecciona el texto y cópialo")}};
 $("addc").onclick=function(){var n=$("cn").value.trim();if(!n){toast("Ponle un nombre corto al café");return}
 if(S.coffees.some(function(c){return c.n===n})){toast("Ese nombre ya existe");return}
-S.coffees.push({n:n,o:$("co").value,p:$("cp").value,t:$("ct").value,r:$("cr").value});save();["cn","co","cp","ct"].forEach(function(i){$(i).value=""});fillCafe();renderC();toast("Café agregado")};
+S.coffees.push({n:n,o:$("co").value,p:$("cp").value,t:$("ct").value,r:$("cr").value,id:n,ts:Date.now()});save();["cn","co","cp","ct"].forEach(function(i){$(i).value=""});fillCafe();renderC();toast("Café agregado")};
 function renderC(){var h=$("listac");if(!S.coffees.length){h.innerHTML="<div class='empty'>Agrega tu primera bolsa para vincularla a las pruebas.</div>";return}
-h.innerHTML=S.coffees.map(function(c,i){var n=S.brews.filter(function(b){return b.cafe===c.n}).length;return"<div class='card'><div><h3>"+esc(c.n)+"</h3><div class='meta'>"+esc([c.o,c.p,c.r,c.t?"tostado "+c.t:""].filter(Boolean).join(" · "))+"</div></div><div class='meta'>"+n+" pruebas</div></div>"}).join("")}
+h.innerHTML=S.coffees.map(function(c,i){var n=S.brews.filter(function(b){return!b.del&&b.cafe===c.n}).length;return"<div class='card'><div><h3>"+esc(c.n)+"</h3><div class='meta'>"+esc([c.o,c.p,c.r,c.t?"tostado "+c.t:""].filter(Boolean).join(" · "))+"</div></div><div class='meta'>"+n+" pruebas</div></div>"}).join("")}
 $("bak").onclick=function(){var b=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="cuaderno-barista-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);toast("Copia descargada")};
 $("imp").onclick=function(){$("fimp").click()};
-$("fimp").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d||!Array.isArray(d.brews)||!Array.isArray(d.coffees))throw 0;var ids={};S.brews.forEach(function(b){ids[b.id]=1});var nb=0;d.brews.forEach(function(b){if(!ids[b.id]){S.brews.push(b);nb++}});var names={};S.coffees.forEach(function(c){names[c.n]=1});d.coffees.forEach(function(c){if(!names[c.n])S.coffees.push(c)});S.brews.sort(function(a,b){return a.id-b.id});save();fillCafe();renderH();toast("Importadas "+nb+" pruebas nuevas")}catch(e){toast("Archivo no válido")}};r.readAsText(f);this.value=""};
+$("fimp").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d||!Array.isArray(d.brews)||!Array.isArray(d.coffees))throw 0;var ids={};S.brews.forEach(function(b){ids[b.id]=1});var nb=0;d.brews.forEach(function(b){if(!ids[b.id]){b.ts=b.ts||b.id;S.brews.push(b);nb++}});var names={};S.coffees.forEach(function(c){names[c.n]=1});d.coffees.forEach(function(c){if(!names[c.n]){c.id=c.id||c.n;c.ts=c.ts||Date.now();S.coffees.push(c)}});S.brews.sort(function(a,b){return a.id-b.id});save();fillCafe();renderH();toast("Importadas "+nb+" pruebas nuevas")}catch(e){toast("Archivo no válido")}};r.readAsText(f);this.value=""};
 var dp;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;$("inst").hidden=false});
 $("inst").onclick=function(){if(!dp)return;dp.prompt();dp=null;$("inst").hidden=true};
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
-load().then(function(){tabs();buildRates();fillCafe();$("fecha").value=today();live()});
+var SB=null,U=null,busy=false,tmr=null;
+function st(m){$("sst").textContent=m}
+function sched(){if(!SB||!U)return;clearTimeout(tmr);tmr=setTimeout(sync,800)}
+function idOf(k,it){return k==="brews"?String(it.id):it.n}
+async function sync(){
+if(!SB||!U||busy)return;busy=true;st("Sincronizando…");
+try{var keys=["brews","coffees"];
+for(var i=0;i<keys.length;i++){var k=keys[i];
+var r=await SB.from(k).select("id,data");if(r.error)throw r.error;
+var rem={};r.data.forEach(function(x){rem[x.id]=x.data});
+var loc={};S[k].forEach(function(it){loc[idOf(k,it)]=it});
+var up=[];
+Object.keys(rem).forEach(function(id){var l=loc[id];if(!l||(rem[id].ts||0)>(l.ts||0))loc[id]=rem[id]});
+Object.keys(loc).forEach(function(id){var x=rem[id];if(!x||(loc[id].ts||0)>(x.ts||0))up.push({user_id:U.id,id:id,data:loc[id],updated_at:new Date(loc[id].ts||Date.now()).toISOString(),deleted:!!loc[id].del})});
+S[k]=Object.keys(loc).map(function(id){return loc[id]});
+if(up.length){var w=await SB.from(k).upsert(up,{onConflict:"user_id,id"});if(w.error)throw w.error}}
+S.brews.sort(function(a,b){return a.id-b.id});
+saveLocal();fillCafe();if($("hist").classList.contains("on"))renderH();if($("cafes").classList.contains("on"))renderC();
+st("Sincronizado a las "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}))
+}catch(e){st(navigator.onLine?"Error al sincronizar: "+(e.message||e):"Sin conexión: se sincronizará al volver")}
+busy=false}
+function cfgOK(){return!!(window.CAFE_CONFIG&&CAFE_CONFIG.url&&CAFE_CONFIG.key&&window.supabase)}
+function authUI(){var ok=cfgOK();$("a-none").hidden=ok;$("a-out").hidden=!ok||!!U;$("a-in").hidden=!U;if(U)$("who").textContent=U.email}
+async function initAuth(){if(!cfgOK()){authUI();return}
+SB=supabase.createClient(CAFE_CONFIG.url,CAFE_CONFIG.key);
+SB.auth.onAuthStateChange(function(ev,ses){U=ses?ses.user:null;authUI();if(U)setTimeout(sync,0);else st("")});
+var g=await SB.auth.getSession();U=g.data.session?g.data.session.user:null;authUI();if(U)sync()}
+async function auth(up){var e=$("em").value.trim(),p=$("pw").value;if(!e||p.length<6){toast("Correo y contraseña (mínimo 6 caracteres)");return}
+var r=up?await SB.auth.signUp({email:e,password:p}):await SB.auth.signInWithPassword({email:e,password:p});
+if(r.error){toast(r.error.message);return}
+if(up&&!r.data.session){toast("Revisa tu correo para confirmar la cuenta");return}
+$("pw").value=""}
+$("li").onclick=function(){if(SB)auth(false)};$("su").onclick=function(){if(SB)auth(true)};
+$("so").onclick=function(){SB.auth.signOut()};$("sn").onclick=sync;
+window.addEventListener("online",sync);document.addEventListener("visibilitychange",function(){if(!document.hidden)sync()});
+load().then(function(){S.brews.forEach(function(b){if(!b.ts)b.ts=b.id});S.coffees.forEach(function(c){if(!c.id)c.id=c.n;if(!c.ts)c.ts=1});tabs();buildRates();fillCafe();$("fecha").value=today();live();initAuth()});
 })();
 </script>
 </body>
