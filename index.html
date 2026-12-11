@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cuaderno del barista</title>
+<meta name="claude:search" content="Cuaderno digital para registrar experimentos de café en casa: receta, molienda, temperatura, extracción calculada y notas de cata con puntuaciones. Funciona como un diario de laboratorio o una versión amigable de una hoja de cálculo de dial-in.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#2f5d50">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
+<style>
+:root{--bg:#eef1ec;--card:#fbfcfa;--ink:#1d2824;--mute:#5d6b65;--line:#d3dbd5;--acc:#2f5d50;--acc-ink:#fff;--ok:#2e7d4f;--lo:#b9851c;--hi:#c0562f;--zone:#cfe4d6;
+color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121816;--card:#1b2320;--ink:#e6ece8;--mute:#9baba4;--line:#2e3a35;--acc:#7fc4ad;--acc-ink:#0f1a16;--ok:#6fcf97;--lo:#e0b04f;--hi:#ee8a63;--zone:#244235;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121816;--card:#1b2320;--ink:#e6ece8;--mute:#9baba4;--line:#2e3a35;--acc:#7fc4ad;--acc-ink:#0f1a16;--ok:#6fcf97;--lo:#e0b04f;--hi:#ee8a63;--zone:#244235;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 80px}
+h1{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px}
+.sub{color:var(--mute);margin:0 0 16px}
+nav{display:flex;gap:4px;background:var(--line);padding:4px;border-radius:12px;margin-bottom:18px}
+nav button{flex:1;border:0;background:transparent;color:var(--mute);font:600 15px "Bricolage Grotesque",system-ui,sans-serif;padding:10px 6px;border-radius:9px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--card);color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+section.p{display:none}section.p.on{display:block}
+fieldset{border:1px solid var(--line);background:var(--card);border-radius:14px;margin:0 0 14px;padding:14px 14px 6px}
+legend{font-weight:800;font-size:15px;padding:0 6px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px;margin-bottom:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:600}
+input,select,textarea{font:400 16px "Bricolage Grotesque",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 10px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:64px}
+.wide{grid-column:1/-1}
+.gauge{margin:6px 0 12px}
+.bar{position:relative;height:14px;border-radius:7px;background:var(--line)}
+.bar .z{position:absolute;left:36%;width:16%;top:0;bottom:0;background:var(--zone);border-radius:4px}
+.bar .m{position:absolute;top:-4px;width:4px;height:22px;border-radius:2px;background:var(--ink);transform:translateX(-2px);transition:left .25s}
+.gl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
+.big{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.stats{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;margin-bottom:4px}
+.stats small{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.rate{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.rate>span{font-size:14px;font-weight:600;min-width:92px}
+.seg{display:flex;gap:4px;flex:1;max-width:260px}
+.seg button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 0;font:600 15px "Bricolage Grotesque",system-ui,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.btn{border:1px solid var(--acc);background:var(--acc);color:var(--acc-ink);font:700 16px "Bricolage Grotesque",system-ui,sans-serif;border-radius:11px;padding:12px 18px;cursor:pointer}
+.btn.s{background:transparent;color:var(--acc)}
+.btn.sm{padding:7px 12px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;display:grid;grid-template-columns:1fr auto;gap:6px 12px}
+.card h3{margin:0;font-size:17px}
+.card .meta{color:var(--mute);font-size:13px}
+.card .sc{font-size:34px;font-weight:800;line-height:1;text-align:right;font-variant-numeric:tabular-nums}
+.card .sc small{font-size:13px;color:var(--mute);font-weight:600}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid currentColor;margin-right:6px}
+.ok{color:var(--ok)}.lo{color:var(--lo)}.hi{color:var(--hi)}
+.card .full{grid-column:1/-1}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:26px;text-align:center;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+textarea.tsv{font:12px ui-monospace,monospace;min-height:120px;display:none;margin-top:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Cuaderno del barista</h1>
+<p class="sub">Cambia una variable, prueba, anota. Todo se guarda en este dispositivo y funciona sin conexión.</p>
+<div class="row" style="margin-top:0"><button class="btn s sm" id="inst" hidden>Instalar app</button></div>
+<nav role="tablist">
+<button role="tab" data-t="nueva" aria-selected="true">Nueva prueba</button>
+<button role="tab" data-t="hist" aria-selected="false">Historial</button>
+<button role="tab" data-t="cafes" aria-selected="false">Mis cafés</button>
+</nav>
+
+<section class="p on" id="nueva">
+<fieldset><legend>Qué preparas</legend>
+<div class="g">
+<label>Fecha<input type="date" id="fecha"></label>
+<label>Café<select id="cafe"></select></label>
+<label>Método<select id="metodo"><option>V60</option><option>Chemex</option><option>Kalita</option><option>AeroPress</option><option>Prensa francesa</option><option>Moka</option><option>Espresso</option><option>Cold brew</option><option>Otro</option></select></label>
+<label>Variable que cambiaste<input id="varc" list="vars" placeholder="Ej. molienda, 2 clics más fino"></label>
+</div>
+<datalist id="vars"><option value="Ninguna (línea base)"><option value="Molienda"><option value="Temperatura"><option value="Ratio"><option value="Bloom"><option value="Agitación"><option value="Vertido"><option value="Agua"><option value="Filtro"><option value="Café"></datalist>
+</fieldset>
+
+<fieldset><legend>Receta</legend>
+<div class="g">
+<label>Café (g)<input type="number" id="dosis" step="0.1" inputmode="decimal"></label>
+<label>Agua (g)<input type="number" id="agua" step="1" inputmode="decimal"></label>
+<label>Molienda (clics o ajuste)<input id="molienda"></label>
+<label>Temperatura (°C)<input type="number" id="temp" inputmode="decimal"></label>
+<label>Bloom (s)<input type="number" id="bloom" inputmode="numeric"></label>
+<label>Tiempo total (mm:ss)<input id="tiempo" placeholder="2:50" inputmode="numeric"></label>
+<label class="wide">Agua usada<input id="aguausada" placeholder="Filtrada, embotellada…"></label>
+</div>
+<div class="stats"><div><small>Ratio</small><span class="big" id="ratio">–</span></div></div>
+</fieldset>
+
+<fieldset><legend>Medición (opcional)</legend>
+<div class="g">
+<label>Bebida final (g)<input type="number" id="bebida" step="1" inputmode="decimal"></label>
+<label>TDS (%)<input type="number" id="tds" step="0.01" inputmode="decimal"></label>
+</div>
+<div class="stats"><div><small>Extracción</small><span class="big" id="ext">–</span></div></div>
+<div class="gauge" aria-hidden="true"><div class="bar"><div class="z"></div><div class="m" id="mk" style="left:0%"></div></div>
+<div class="gl"><span>14 %</span><span>18 – 22 % zona de referencia</span><span>26 %</span></div></div>
+</fieldset>
+
+<fieldset><legend>Cata</legend>
+<div id="rates"></div>
+<div class="rate"><span>Puntaje global</span><div class="seg" id="glob" style="max-width:none;flex-wrap:wrap"></div></div>
+<div class="g">
+<label class="wide">Notas de sabor<textarea id="notas" placeholder="Mandarina, panela, final limpio…"></textarea></label>
+<label class="wide">Conclusión y siguiente prueba<textarea id="concl" placeholder="Qué cambiarás la próxima vez"></textarea></label>
+</div>
+</fieldset>
+<div class="row"><button class="btn" id="guardar">Guardar prueba</button><button class="btn s" id="limpiar">Limpiar formulario</button></div>
+</section>
+
+<section class="p" id="hist">
+<div class="row"><label style="flex:1;min-width:160px">Filtrar por café<select id="filtro"></select></label></div>
+<div class="row"><button class="btn s sm" id="copiar">Copiar para Excel</button><button class="btn s sm" id="bak">Descargar copia (JSON)</button><button class="btn s sm" id="imp">Importar copia</button><input type="file" id="fimp" accept=".json,application/json" hidden></div>
+<textarea class="tsv" id="tsv" readonly aria-label="Datos para copiar"></textarea>
+<div id="lista"></div>
+</section>
+
+<section class="p" id="cafes">
+<fieldset><legend>Agregar café</legend>
+<div class="g">
+<label class="wide">Nombre corto<input id="cn" placeholder="Huila lavado, Tostador X"></label>
+<label>Origen<input id="co"></label>
+<label>Proceso<input id="cp" placeholder="Lavado, natural…"></label>
+<label>Fecha de tueste<input type="date" id="ct"></label>
+<label>Tueste<select id="cr"><option>Claro</option><option>Claro-medio</option><option>Medio</option><option>Medio-oscuro</option><option>Oscuro</option></select></label>
+</div>
+<div class="row"><button class="btn" id="addc">Agregar café</button></div>
+</fieldset>
+<div id="listac"></div>
+</section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+var S={brews:[],coffees:[]},DB;
+function idb(){return new Promise(function(res,rej){var q=indexedDB.open("cuaderno-barista",1);q.onupgradeneeded=function(){q.result.createObjectStore("kv")};q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})}
+function load(){return idb().then(function(d){DB=d;return new Promise(function(res){var r=d.transaction("kv").objectStore("kv").get("state");r.onsuccess=function(){if(r.result)S=r.result;res()};r.onerror=function(){res()}})}).catch(function(){})}
+function save(){if(!DB){toast("Almacenamiento no disponible en este navegador");return}try{DB.transaction("kv","readwrite").objectStore("kv").put(JSON.parse(JSON.stringify(S)),"state")}catch(e){toast("No se pudo guardar")}}
+if(navigator.storage&&navigator.storage.persist){navigator.storage.persist()}
+var $=function(i){return document.getElementById(i)};
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(function(){t.classList.remove("on")},2200)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var RATES=["Acidez","Dulzor","Amargor","Cuerpo","Retrogusto","Equilibrio"],R={},G=0;
+function seg(el,n,get,set){el.innerHTML="";for(var i=1;i<=n;i++){(function(i){var b=document.createElement("button");b.type="button";b.textContent=i;b.setAttribute("aria-pressed",get()===i);b.onclick=function(){set(get()===i?0:i);[].forEach.call(el.children,function(c,k){c.setAttribute("aria-pressed",get()===k+1)})};el.appendChild(b)})(i)}}
+function buildRates(){var h=$("rates");h.innerHTML="";RATES.forEach(function(n){var r=document.createElement("div");r.className="rate";r.innerHTML="<span>"+n+"</span><div class='seg'></div>";h.appendChild(r);R[n]=R[n]||0;seg(r.lastChild,5,function(){return R[n]},function(v){R[n]=v})});seg($("glob"),10,function(){return G},function(v){G=v})}
+function tabs(){[].forEach.call(document.querySelectorAll("nav button"),function(b){b.onclick=function(){[].forEach.call(document.querySelectorAll("nav button"),function(x){x.setAttribute("aria-selected",x===b)});[].forEach.call(document.querySelectorAll("section.p"),function(s){s.classList.toggle("on",s.id===b.dataset.t)});if(b.dataset.t==="hist")renderH();if(b.dataset.t==="cafes")renderC()}})}
+function num(id){var v=parseFloat($(id).value);return isNaN(v)?null:v}
+function ext(d,b,t){return(d>0&&b>0&&t>0)?t*b/d:null}
+function live(){var d=num("dosis"),a=num("agua"),b=num("bebida"),t=num("tds");
+$("ratio").textContent=(d>0&&a>0)?"1:"+(a/d).toFixed(1):"–";
+var e=ext(d,b,t),mk=$("mk");$("ext").textContent=e==null?"–":e.toFixed(1)+" %";
+$("ext").className="big "+(e==null?"":cls(e));
+mk.style.left=e==null?"0%":Math.max(0,Math.min(100,(e-14)/12*100))+"%"}
+function cls(e){return e<18?"lo":e>22?"hi":"ok"}
+["dosis","agua","bebida","tds"].forEach(function(i){$(i).addEventListener("input",live)});
+function days(b){var c=S.coffees.filter(function(x){return x.n===b.cafe})[0];if(!c||!c.t||!b.fecha)return null;return Math.round((new Date(b.fecha)-new Date(c.t))/864e5)}
+function fillCafe(){var s=$("cafe"),f=$("filtro"),cur=s.value,fc=f.value;s.innerHTML="<option value=''>(sin café registrado)</option>"+S.coffees.map(function(c){return"<option>"+esc(c.n)+"</option>"}).join("");f.innerHTML="<option value=''>Todos</option>"+S.coffees.map(function(c){return"<option>"+esc(c.n)+"</option>"}).join("");s.value=cur;f.value=fc}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+var F=["cafe","metodo","varc","dosis","agua","molienda","temp","bloom","tiempo","aguausada","bebida","tds","notas","concl"];
+function clear(keep){$("fecha").value=today();F.forEach(function(i){if(!(keep&&keep.indexOf(i)>=0))$(i).value=""});if(!keep){$("metodo").selectedIndex=0}RATES.forEach(function(n){R[n]=0});G=0;buildRates();live()}
+$("limpiar").onclick=function(){clear()};
+$("guardar").onclick=function(){var b={id:Date.now(),fecha:$("fecha").value};F.forEach(function(i){b[i]=$(i).value});RATES.forEach(function(n){b["r_"+n]=R[n]});b.g=G;
+if(!b.dosis||!b.agua){toast("Falta café (g) y agua (g)");return}
+if(!b.varc){toast("Anota qué variable cambiaste");$("varc").focus();return}
+S.brews.push(b);save();toast("Prueba guardada");clear(["cafe","metodo","dosis","agua","molienda","temp","bloom","tiempo","aguausada"]);$("varc").value=""}
+function renderH(){var f=$("filtro").value,L=S.brews.filter(function(b){return!f||b.cafe===f}).slice().reverse(),h=$("lista");
+if(!L.length){h.innerHTML="<div class='empty'>Aún no hay pruebas. Registra la primera en “Nueva prueba”.</div>";return}
+h.innerHTML=L.map(function(b){var e=ext(+b.dosis,+b.bebida,+b.tds),dd=days(b),r=(b.agua/b.dosis).toFixed(1);
+return"<div class='card'><div><h3>"+esc(b.cafe||"Sin café")+" · "+esc(b.metodo)+"</h3><div class='meta'>"+esc(b.fecha)+(dd!=null?" · "+dd+" días desde tueste":"")+"</div></div>"
++"<div class='sc'>"+(b.g||"–")+"<small>/10</small></div>"
++"<div class='full'><span class='chip'>Cambió: "+esc(b.varc)+"</span>"+(e!=null?"<span class='chip "+cls(e)+"'>Extracción "+e.toFixed(1)+" %</span>":"")+"</div>"
++"<div class='full meta'>"+esc(b.dosis)+" g : "+esc(b.agua)+" g (1:"+r+")"+(b.molienda?" · molienda "+esc(b.molienda):"")+(b.temp?" · "+esc(b.temp)+" °C":"")+(b.bloom?" · bloom "+esc(b.bloom)+" s":"")+(b.tiempo?" · "+esc(b.tiempo):"")+"</div>"
++"<div class='full meta'>"+RATES.map(function(n){return b["r_"+n]?n+" "+b["r_"+n]:""}).filter(Boolean).join(" · ")+"</div>"
++(b.notas?"<div class='full'>"+esc(b.notas)+"</div>":"")+(b.concl?"<div class='full meta'>Siguiente: "+esc(b.concl)+"</div>":"")
++"<div class='full row' style='margin:4px 0 0'><button class='btn s sm' data-rep='"+b.id+"'>Repetir como base</button><button class='btn s sm' data-del='"+b.id+"'>Borrar</button></div></div>"}).join("")}
+$("lista").onclick=function(e){var t=e.target,id=t.dataset.rep||t.dataset.del;if(!id)return;var b=S.brews.filter(function(x){return String(x.id)===id})[0];
+if(t.dataset.del){if(t.dataset.arm){S.brews=S.brews.filter(function(x){return x!==b});save();renderH();toast("Prueba borrada")}else{t.dataset.arm=1;t.textContent="Confirmar borrado"}return}
+clear();["cafe","metodo","dosis","agua","molienda","temp","bloom","tiempo","aguausada"].forEach(function(i){$(i).value=b[i]||""});
+document.querySelector("nav button[data-t=nueva]").click();live();toast("Receta cargada: cambia una variable");$("varc").focus()};
+$("filtro").onchange=renderH;
+$("copiar").onclick=function(){var H=["#","Fecha","Café","Método","Variable cambiada","Café (g)","Agua (g)","Ratio 1:x","Molienda","Temp (°C)","Bloom (s)","Tiempo","Bebida (g)","TDS (%)","Extracción (%)","Días desde tueste"].concat(RATES.map(function(n){return n+" (1-5)"}),["Puntaje (1-10)","Agua usada","Notas de sabor","Conclusión"]);
+var rows=[H.join("\t")];S.brews.forEach(function(b,i){var e=ext(+b.dosis,+b.bebida,+b.tds),d=days(b);rows.push([i+1,b.fecha,b.cafe,b.metodo,b.varc,b.dosis,b.agua,(b.agua/b.dosis).toFixed(1),b.molienda,b.temp,b.bloom,b.tiempo,b.bebida,b.tds,e==null?"":e.toFixed(1),d==null?"":d].concat(RATES.map(function(n){return b["r_"+n]||""}),[b.g||"",b.aguausada,b.notas,b.concl]).map(function(v){return String(v==null?"":v).replace(/[\t\n]/g," ")}).join("\t"))});
+var txt=rows.join("\n"),ta=$("tsv");ta.value=txt;ta.style.display="block";ta.select();
+function ok(){toast("Copiado: pégalo en Excel")}
+try{navigator.clipboard.writeText(txt).then(ok,function(){toast("Selecciona el texto y cópialo")})}catch(e){toast("Selecciona el texto y cópialo")}};
+$("addc").onclick=function(){var n=$("cn").value.trim();if(!n){toast("Ponle un nombre corto al café");return}
+if(S.coffees.some(function(c){return c.n===n})){toast("Ese nombre ya existe");return}
+S.coffees.push({n:n,o:$("co").value,p:$("cp").value,t:$("ct").value,r:$("cr").value});save();["cn","co","cp","ct"].forEach(function(i){$(i).value=""});fillCafe();renderC();toast("Café agregado")};
+function renderC(){var h=$("listac");if(!S.coffees.length){h.innerHTML="<div class='empty'>Agrega tu primera bolsa para vincularla a las pruebas.</div>";return}
+h.innerHTML=S.coffees.map(function(c,i){var n=S.brews.filter(function(b){return b.cafe===c.n}).length;return"<div class='card'><div><h3>"+esc(c.n)+"</h3><div class='meta'>"+esc([c.o,c.p,c.r,c.t?"tostado "+c.t:""].filter(Boolean).join(" · "))+"</div></div><div class='meta'>"+n+" pruebas</div></div>"}).join("")}
+$("bak").onclick=function(){var b=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="cuaderno-barista-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);toast("Copia descargada")};
+$("imp").onclick=function(){$("fimp").click()};
+$("fimp").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d||!Array.isArray(d.brews)||!Array.isArray(d.coffees))throw 0;var ids={};S.brews.forEach(function(b){ids[b.id]=1});var nb=0;d.brews.forEach(function(b){if(!ids[b.id]){S.brews.push(b);nb++}});var names={};S.coffees.forEach(function(c){names[c.n]=1});d.coffees.forEach(function(c){if(!names[c.n])S.coffees.push(c)});S.brews.sort(function(a,b){return a.id-b.id});save();fillCafe();renderH();toast("Importadas "+nb+" pruebas nuevas")}catch(e){toast("Archivo no válido")}};r.readAsText(f);this.value=""};
+var dp;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;$("inst").hidden=false});
+$("inst").onclick=function(){if(!dp)return;dp.prompt();dp=null;$("inst").hidden=true};
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+load().then(function(){tabs();buildRates();fillCafe();$("fecha").value=today();live()});
+})();
+</script>
+</body>
+</html>
