@@ -1,16 +1,31 @@
 {
-  "name": "Cuaderno del barista",
-  "short_name": "Barista",
-  "description": "Registro de experimentos de café en casa",
+  "name": "El café de Marilin",
+  "short_name": "Mi café",
+  "description": "El rincón de Marilin para registrar sus experimentos de café",
   "lang": "es",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#eef1ec",
-  "theme_color": "#2f5d50",
+  "background_color": "#fdeff3",
+  "theme_color": "#c93a6e",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

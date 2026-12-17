@@ -26,3 +26,13 @@ Sube todos los archivos juntos a GitHub Pages o Netlify (HTTPS obligatorio). Abr
 - Los datos ya registrados en la versión anterior se suben solos la primera vez que inicies sesión (si estás en la misma URL).
 - "Descargar copia (JSON)" sigue disponible como respaldo.
 - Al cambiar archivos de la app, sube también sw.js con otra versión (cuaderno-barista-v4, etc.).
+
+## Ajustes en Supabase para uso personal (solo Marilin)
+La app ya no tiene botón "Crear cuenta". La cuenta de Marilin se crea desde Supabase:
+1. Authentication > Users > Add user > Create new user: correo y contraseña de Marilin, con "Auto Confirm User" marcado.
+2. Authentication > Sign In / Providers (o "Settings"): desactiva "Allow new users to sign up" para que nadie más pueda registrarse.
+3. No hay que volver a ejecutar supabase-setup.sql: la estructura de tablas no cambió.
+Los datos de prueba hechos con otra cuenta quedan separados; Marilin empieza limpia con la suya.
+
+## Para actualizar GitHub
+Sube todos los archivos del zip (reemplazan a los anteriores). Conserva tu config.js ya completado: si lo subes de nuevo, vuelve a pegar tu URL y clave.
