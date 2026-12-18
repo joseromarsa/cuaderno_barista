@@ -25,7 +25,7 @@ Sube todos los archivos juntos a GitHub Pages o Netlify (HTTPS obligatorio). Abr
 - Cerrar sesión no borra los datos locales.
 - Los datos ya registrados en la versión anterior se suben solos la primera vez que inicies sesión (si estás en la misma URL).
 - "Descargar copia (JSON)" sigue disponible como respaldo.
-- Al cambiar archivos de la app, sube también sw.js con otra versión (cuaderno-barista-v4, etc.).
+- Al cambiar archivos de la app, sube también sw.js con otra versión (cuaderno-barista-v5, etc.).
 
 ## Ajustes en Supabase para uso personal (solo Marilin)
 La app ya no tiene botón "Crear cuenta". La cuenta de Marilin se crea desde Supabase:
@@ -36,3 +36,12 @@ Los datos de prueba hechos con otra cuenta quedan separados; Marilin empieza lim
 
 ## Para actualizar GitHub
 Sube todos los archivos del zip (reemplazan a los anteriores). Conserva tu config.js ya completado: si lo subes de nuevo, vuelve a pegar tu URL y clave.
+
+
+## Novedades de esta versión (v5)
+- Calculadora de receta con tres entradas (gramos de café, ml de agua y número de tazas), tazas estándar de 150–200 ml e intensidad orientativa.
+- Favoritos con estrella y filtro de pruebas favoritas.
+- Sugerencias orientativas después de cada prueba, registradas junto con el ajuste aplicado y exportadas al copiar para Excel.
+- Mensajes breves y recordatorios del día 14 de cada mes y del aniversario del 14 de diciembre.
+
+Nota: el ZIP original no incluye el manual de barista mencionado. Por eso, la calculadora y las sugerencias de esta versión se presentan como orientaciones iniciales (incluida la zona de extracción 18–22% que ya mostraba la app), no como reglas atribuidas a ese manual. Cuando se incorpore el manual, se podrán ajustar los rangos y la matriz de causas/efectos a su contenido exacto.
